@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model BusinessSettings {
+  id                     String   @id @default("default")
+  businessName           String   @default("Debbie's Bakery")
+  whatsappPhone          String   @default("50370000000")
+  bankName               String   @default("Banco Agrícola")
+  bankAccountType        String   @default("Cuenta de Ahorros")
+  bankAccountNumber      String   @default("0000-0000-0000 (Configurar en Admin)")
+  bankAccountHolder      String   @default("Debbie's Bakery")
+  largeOrderThreshold    Float    @default(40)
+  depositPercentage      Int      @default(50)
+  outsideAmssShippingFee Float    @default(3)
+  minLeadTimeHours       Int      @default(48)
+  blockedDatesJson       String   @default("[]")
+  orderNoticeText        String   @default("Todos los encargos requieren mínimo 48 horas de anticipación. Pasteles personalizados y pedidos grandes requieren 50% de anticipo por transferencia bancaria al ser aceptados.")
+  updatedAt              DateTime @updatedAt
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  name        String
+  category    String
+  description String
+  basePrice   Float
+  isQuoteOnly Boolean     @default(false)
+  imageUrl    String
+  isSeasonal  Boolean     @default(true)
+  isAvailable Boolean     @default(true)
+  sortOrder   Int         @default(0)
+  variantsJson String     @default("[]")
+  toppingsJson String     @default("[]")
+  allowsNotes Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[]
+}
+
+model CakeOption {
+  id          String   @id @default(cuid())
+  group       String   // "SIZE" | "SPONGE" | "FILLING" | "FROSTING"
+  name        String
+  description String   @default("")
+  priceDelta  Float    @default(0)
+  servings    String?
+  isAvailable Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Order {
+  id                String      @id @default(cuid())
+  code              String      @unique
+  status            String      @default("PENDING") // PENDING | ACCEPTED | IN_PREPARATION | OUT_FOR_DELIVERY | DELIVERED | REJECTED
+  customerName      String
+  customerPhone     String
+  customerEmail     String?
+  deliveryZone      String      // "AMSS" | "OUTSIDE_AMSS"
+  municipality      String
+  deliveryAddress   String
+  deliveryReference String?
+  deliveryDate      String      // YYYY-MM-DD
+  deliveryTimeSlot  String
+  subtotalEstimated Float
+  shippingFee       Float
+  totalEstimated    Float
+  finalTotal        Float?
+  hasQuoteItems     Boolean     @default(false)
+  requiresDeposit   Boolean     @default(false)
+  depositAmount     Float       @default(0)
+  depositReceived   Boolean     @default(false)
+  depositReceivedAt DateTime?
+  customerNotes     String?
+  adminNotes        String?
+  rejectionReason   String?
+  items             OrderItem[]
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+}
+
+model OrderItem {
+  id                String   @id @default(cuid())
+  orderId           String
+  order             Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  itemType          String   // "CATALOG" | "CUSTOM_CAKE"
+  productId         String?
+  product           Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name              String
+  quantity          Int
+  unitPrice         Float
+  lineTotal         Float
+  isQuoteOnly       Boolean  @default(false)
+  variantLabel      String?
+  toppingsJson      String   @default("[]")
+  cakeConfigJson    String?
+  referenceImageUrl String?
+  notes             String?
+}
