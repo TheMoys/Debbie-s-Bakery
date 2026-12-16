@@ -51,7 +51,11 @@ Abre [http://localhost:3000](http://localhost:3000) para ver la tienda pública 
    - **Turso (libSQL Free Tier):** Compatible con SQLite mediante `@prisma/adapter-libsql`.
 2. **Almacenamiento de imágenes gratuito (Cloudinary Free Tier):**
    - Crea una cuenta gratuita en Cloudinary y agrega `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET` en las variables de entorno de Vercel. *(En local, si se dejan vacías, las fotos se guardan en `public/uploads/`).*
-3. **Despliegue en Vercel Hobby:**
+3. **Correo automático gratuito con Gmail (`deb.bakery23@gmail.com`):**
+   - Activa la **Verificación en 2 pasos** en la cuenta de Google `deb.bakery23@gmail.com`.
+   - Entra a **Cuenta de Google → Seguridad → Contraseñas de aplicaciones** (o busca `App passwords` en el buscador de la cuenta), crea una contraseña para `"Debbie's Bakery"` y copia los 16 caracteres.
+   - Agrega `GMAIL_USER="deb.bakery23@gmail.com"`, `GMAIL_APP_PASSWORD="tu-clave-de-16-caracteres"`, `ADMIN_NOTIFICATION_EMAIL="deb.bakery23@gmail.com"` y `NEXT_PUBLIC_SITE_URL="https://tu-proyecto.vercel.app"` en `.env` (local) y en Vercel.
+4. **Despliegue en Vercel Hobby:**
    - Conecta el repositorio `TheMoys/Debbie-s-Bakery` en Vercel.
-   - Configura las variables `DATABASE_URL`, `ADMIN_SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` y `CLOUDINARY_*`.
+   - Configura las variables `DATABASE_URL`, `ADMIN_SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `CLOUDINARY_*` y `GMAIL_*` / `NEXT_PUBLIC_SITE_URL`.
    - Vercel ejecutará `npm run build` (`prisma generate && next build`) automáticamente.

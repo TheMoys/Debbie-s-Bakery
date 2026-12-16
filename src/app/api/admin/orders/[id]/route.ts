@@ -7,6 +7,10 @@ import {
   buildBakeryToCustomerMessage,
   buildWhatsappLink,
 } from "@/lib/whatsapp";
+import {
+  sendOrderStatusCustomerEmail,
+  type EmailSendResult,
+} from "@/lib/email";
 
 const UpdateOrderSchema = z.object({
   status: z
@@ -140,13 +144,18 @@ export async function PATCH(
       include: { items: true },
     });
 
-    const whatsappMessage = buildBakeryToCustomerMessage({
-      order: updated,
-      status: updated.status,
+    const bankInfo = {
       bankName: settings?.bankName ?? "Banco Agrícola",
       bankAccountType: settings?.bankAccountType ?? "Cuenta de Ahorros",
       bankAccountNumber: settings?.bankAccountNumber ?? "Pendiente",
       bankAccountHolder: settings?.bankAccountHolder ?? "Debbie's Bakery",
+    };
+    const whatsappPhone = settings?.whatsappPhone ?? "50370000000";
+
+    const whatsappMessage = buildBakeryToCustomerMessage({
+      order: updated,
+      status: updated.status,
+      ...bankInfo,
     });
 
     const customerWhatsappUrl = buildWhatsappLink(
@@ -154,9 +163,26 @@ export async function PATCH(
       whatsappMessage
     );
 
+    const statusChanged = updated.status !== existing.status;
+    let emailNotification: EmailSendResult = {
+      attempted: false,
+      sent: false,
+      skippedReason: "STATUS_NOT_NOTIFIABLE",
+    };
+
+    if (statusChanged) {
+      emailNotification = await sendOrderStatusCustomerEmail({
+        order: updated,
+        status: updated.status,
+        bankInfo,
+        whatsappPhone,
+      });
+    }
+
     return NextResponse.json({
       order: updated,
       customerWhatsappUrl,
+      emailNotification,
     });
   } catch (error) {
     if (error instanceof Error && error.message === "UNAUTHORIZED") {

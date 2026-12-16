@@ -240,6 +240,11 @@ export default function AdminOrdersPage() {
       });
       const data = (await res.json()) as {
         order?: AdminOrder;
+        emailNotification?: {
+          attempted: boolean;
+          sent: boolean;
+          skippedReason?: string;
+        };
         error?: string;
       };
       if (!res.ok || !data.order) {
@@ -250,7 +255,25 @@ export default function AdminOrdersPage() {
         prev.map((item) => (item.id === data.order!.id ? data.order! : item))
       );
       setShowRejectPrompt(false);
-      setSaveMessage("Cambios guardados correctamente.");
+
+      const emailInfo = data.emailNotification;
+      if (emailInfo?.sent) {
+        setSaveMessage("Cambios guardados y correo enviado al cliente.");
+      } else if (emailInfo?.skippedReason === "NO_CUSTOMER_EMAIL") {
+        setSaveMessage(
+          "Cambios guardados (el cliente no dejó correo electrónico)."
+        );
+      } else if (emailInfo?.skippedReason === "SMTP_NOT_CONFIGURED") {
+        setSaveMessage(
+          "Cambios guardados (configura GMAIL_APP_PASSWORD para enviar correos)."
+        );
+      } else if (emailInfo?.attempted && !emailInfo?.sent) {
+        setSaveMessage(
+          "Cambios guardados, pero falló el envío de correo al cliente."
+        );
+      } else {
+        setSaveMessage("Cambios guardados correctamente.");
+      }
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : "Error al guardar.");
     } finally {

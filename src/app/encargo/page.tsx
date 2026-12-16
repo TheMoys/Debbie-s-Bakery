@@ -437,7 +437,7 @@ export default function EncargoPage() {
                           htmlFor="customer-email"
                           className="block text-sm font-semibold text-brand-plum mb-1.5"
                         >
-                          Correo electrónico (opcional)
+                          Correo electrónico (opcional, para avisos de estado)
                         </label>
                         <input
                           id="customer-email"

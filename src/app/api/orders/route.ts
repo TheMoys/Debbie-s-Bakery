@@ -18,6 +18,7 @@ import {
   buildCustomerToBakeryMessage,
   buildWhatsappLink,
 } from "@/lib/whatsapp";
+import { sendNewOrderAdminEmail } from "@/lib/email";
 
 const CatalogCartItemSchema = z.object({
   itemType: z.literal("CATALOG"),
@@ -329,6 +330,8 @@ export async function POST(request: Request) {
       whatsappMessage
     );
 
+    const emailNotification = await sendNewOrderAdminEmail(created);
+
     return NextResponse.json(
       {
         order: {
@@ -348,6 +351,7 @@ export async function POST(request: Request) {
           items: created.items,
         },
         whatsappUrl,
+        emailNotification,
       },
       { status: 201 }
     );
